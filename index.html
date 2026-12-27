@@ -136,14 +136,17 @@ nav.side{display:none}
 .wkhead .rng{font:700 16px Quicksand,sans-serif;flex:1;text-align:center}
 .icon{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center}
 .week{display:grid;gap:10px;margin-top:14px}
-@media(min-width:900px){.week{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@media(min-width:900px){.week{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
+@media(min-width:1500px){.week{grid-template-columns:repeat(7,minmax(0,1fr))}}
 .day{background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px;min-height:90px}
 .day.today{border-color:var(--acc);box-shadow:0 0 0 2px var(--lav)}
 .day h3{font-size:15px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .day h3 button{border:0;background:var(--lav);border-radius:10px;width:32px;height:32px;font-weight:700}
 .day .task{padding:8px 10px;gap:8px}
 .day .task .chk{width:22px;height:22px}
-.day .task .tx b{font-size:14px}
+.day .task .tx b{font-size:14px;overflow-wrap:break-word;word-break:normal}
+.day .task .tag.late{display:none}
+.day .task.late{box-shadow:inset 4px 0 0 #E89A9A}
 </style>
 <section class="view" id="v-semana" hidden>
   <div class="top"><h1>Mi semana</h1><button class="btn" data-new="week">+ Nueva</button></div>
@@ -352,7 +355,7 @@ function go(v){view=v;NAV.forEach(([k])=>$('v-'+k).hidden=k!==v);document.queryS
 function taskHTML(t,opts={}){
   const late=!t.done&&t.date<today();
   const meta=[opts.noDate?'':short(t.date),t.time,catName(t.cat)].filter(Boolean).join(' · ');
-  return `<div class="task${t.done?' done':''}" style="background:${catColor(t.cat)}">
+  return `<div class="task${t.done?' done':''}${late?' late':''}" style="background:${catColor(t.cat)}">
     <button class="chk" data-done="${t.id}" aria-label="${t.done?'Marcar pendiente':'Marcar como hecha'}: ${esc(t.title)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="tx" data-edit="${t.id}"><b>${t.prio?'⭐ ':''}${esc(t.title)}</b><span>${esc(meta)}${t.ent?' · 🔔 Entrega':''}</span></button>
     ${late?'<span class="tag late">Atrasada</span>':''}</div>`;
@@ -530,7 +533,7 @@ function petSVG(k){const p=PETS[k];if(!p)return '';const panda=k==='panda',duck=
  <ellipse cx="28" cy="64" rx="6" ry="4" fill="#F7B7C8" opacity=".8"/><ellipse cx="72" cy="64" rx="6" ry="4" fill="#F7B7C8" opacity=".8"/>
  ${duck?'':`<path d="M47 62 q3 3 6 0" fill="none" stroke="#4B3B4F" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="50" cy="60" rx="${dog?4.5:3}" ry="${dog?3.2:2.2}" fill="#4B3B4F"/>`}</g></svg>`}
 const PET_MSG=['¡Lo lograste!','¡Bien hecho, Mami!','¡Qué orgullo!','¡Una menos!','¡Eres increíble!'];
-function drawPet(){$('pet').innerHTML=S.pet?petSVG(S.pet):'';$('pet').hidden=!S.pet;$('petBtn').textContent=S.pet?'🐾 Cambiar compañerito':'🐾 Elige un compañerito'}
+function drawPet(){$('pet').innerHTML=S.pet?petSVG(S.pet):'';$('pet').hidden=!S.pet;document.querySelector('.hero .flower').hidden=!!S.pet;$('petBtn').textContent=S.pet?'🐾 Cambiar compañerito':'🐾 Elige un compañerito'}
 function openPets(){$('pets').innerHTML=Object.entries(PETS).map(([k,p])=>`<button type="button" data-pet="${k}" class="${S.pet===k?'on':''}">${petSVG(k)}${p.n}</button>`).join('')+`<button type="button" data-pet="" class="${!S.pet?'on':''}" style="justify-content:center;min-height:96px">Ninguno</button>`;$('petSheet').hidden=false}
 $('petBtn').onclick=openPets;
 $('pets').addEventListener('click',e=>{const b=e.target.closest('[data-pet]');if(!b)return;S.pet=b.dataset.pet||'';save();drawPet();openPets()});
